@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>CSSVec Audio converter</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; max-width: 900px; background: #111; color: #eee; }
+  textarea { width: 100%; height: 200px; font-family: monospace; font-size: 11px; }
+  button { margin: 4px; padding: 6px 12px; cursor: pointer; }
+</style>
+
+<h1>CSSVec Audio converter</h1>
+<p>Pick an audio file. It becomes a text waveform you can paste anywhere that
+loads <code>CSSVecAudio.js</code>.</p>
+
+<p><input type="file" id="file" accept="audio/*"></p>
+<p>
+  Sample rate:
+  <select id="rate">
+    <option value="8000">8000 Hz (small)</option>
+    <option value="16000" selected>16000 Hz</option>
+    <option value="22050">22050 Hz</option>
+  </select>
+  Seconds: <input type="number" id="seconds" value="5" min="1" max="60" style="width:60px">
+</p>
+
+<p><button id="capture" disabled>Capture</button> <span id="status">Choose an audio file.</span></p>
+
+<h2>Preview</h2>
+<div id="preview"></div>
+
+<h2>Paste this block</h2>
+<textarea id="token" readonly></textarea>
+<p><button id="copy">Copy block</button> <button id="save">Save as .html</button></p>
+
+<script src="CSSVecAudio.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let buffer = null;
+
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const arr = await file.arrayBuffer();
+  const ac = new AudioContext();
+  buffer = await ac.decodeAudioData(arr);
+  $('capture').disabled = false;
+  $('status').textContent = `Loaded: ${buffer.duration.toFixed(1)}s`;
+};
+
+$('capture').onclick = () => {
+  const rate = +$('rate').value;
+  const seconds = Math.min(+$('seconds').value, buffer.duration);
+  const samples = Math.floor(seconds * rate);
+
+  // Downsample to chosen rate
+  const ratio = buffer.sampleRate / rate;
+  const data = buffer.getChannelData(0);
+  const out = new Array(samples);
+  for (let i = 0; i < samples; i++) {
+    const v = data[Math.floor(i * ratio)] || 0;
+    // Map -1..1 to 0..255, then to base36 (2 chars max)
+    const n = Math.max(0, Math.min(255, Math.round((v + 1) * 127.5)));
+    out[i] = n.toString(36).padStart(2, '0');
+  }
+
+  const token = out.join('');
+  const block = `<div class="cssvec-audio" data-rate="${rate}">${token}</div>`;
+
+  $('token').value = block;
+  $('preview').innerHTML = block;
+  if (window.cssvecAudio) window.cssvecAudio.scan();
+  $('status').textContent = `Done: ${samples} samples, about ${Math.round(block.length / 1024)} KB`;
+};
+
+$('copy').onclick = () => { $('token').select(); document.execCommand('copy'); };
+
+$('save').onclick = () => {
+  const page = `<!DOCTYPE html>
+<meta charset="utf-8">
+<script src="CSSVecAudio.js"><\/script>
+${$('token').value}`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+  a.download = 'my-audio.html';
+  a.click();
+};
+</script>
