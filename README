@@ -2,7 +2,10 @@
 
 Audio stored as text. A small JavaScript file plays it.
 
-An audio file is turned into a string of letters and numbers, called a token, inside a div. `phonautoscript.js` reads the text and plays it with the Web Audio API. The name comes from the phonautograph, an 1857 device that recorded sound.
+An audio file is turned into a string of letters and numbers, called a token, inside a div. `phonautoscript.js` reads the text and plays it with the Web Audio API.
+
+The name is a play on words of "Javascript" and an 1857 device that recorded sound called "Phonautograph".
+
 
 ## Use
 
