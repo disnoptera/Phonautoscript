@@ -1,0 +1,36 @@
+# Phonautoscript
+
+Audio stored as text. A small JavaScript file plays it.
+
+An audio file is turned into a string of letters and numbers, called a token, inside a div. `phonautoscript.js` reads the text and plays it with the Web Audio API. The name comes from the phonautograph, an 1857 device that recorded sound.
+
+## Use
+
+```html
+<div class="cssvec-audio" data-rate="8000" data-ch="1" data-bits="8" data-rle="1">...token...</div>
+<script src="phonautoscript.js"></script>
+```
+
+The script adds a Play button to every div with the class `cssvec-audio`.
+
+Attributes on the div:
+
+- `data-rate`: sample rate in Hz
+- `data-ch`: `1` for mono, `2` for stereo (default 1)
+- `data-bits`: bits per sample, up to 10 (default 8)
+- `data-rle`: `1` if repeated samples are written as runs (default off)
+- `data-ui="none"`: no button, play from code only
+
+## Play from code
+
+Give the div an id, then:
+
+```js
+phonautoscript.play('coin');                    // play by id
+phonautoscript.play('coin', { overlap: true }); // let sounds stack
+phonautoscript.play('coin', { loop: true });    // repeat until stopped
+phonautoscript.stop();                          // stop everything
+phonautoscript.scan();                          // use after adding tokens to the page later
+```
+
+Browsers need one click or key press on the page before they allow sound.
